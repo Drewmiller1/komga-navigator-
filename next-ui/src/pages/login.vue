@@ -11,7 +11,7 @@
           sm="10"
         >
           <v-img
-            src="@/assets/logo.svg"
+            src="@/assets/logo.webp"
             :alt="
               $formatMessage({
                 description: 'Login page: Komga logo alt text',

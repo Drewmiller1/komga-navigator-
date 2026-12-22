@@ -10,7 +10,7 @@
           cols="7"
           sm="10"
         >
-          <v-img src="@/assets/logo.svg" />
+          <v-img src="@/assets/logo.webp" />
         </v-col>
       </v-row>
 

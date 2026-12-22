@@ -3,7 +3,7 @@
     <div class="d-flex align-center text-body-medium pa-2">
       <RouterLink to="/">
         <v-avatar start>
-          <v-img src="@/assets/logo.svg" />
+          <v-img src="@/assets/logo.webp" />
         </v-avatar>
       </RouterLink>
       Komga
