@@ -40,14 +40,25 @@ if ($jar -match '\s') { throw "Install path '$jar' contains whitespace, which th
 
 $args = "--enable-native-access=ALL-UNNAMED -jar $jar --komga.config-dir=$ConfigDir"
 $action = New-ScheduledTaskAction -Execute $javaw -Argument $args -WorkingDirectory $installDir
-$trigger = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
+# Start at boot, before anyone logs on. The short delay gives pooled/late-mounting
+# library drives time to appear.
+$trigger = New-ScheduledTaskTrigger -AtStartup
+$trigger.Delay = 'PT30S'
 $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
   -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) `
   -MultipleInstances IgnoreNew
-$principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Limited
+# S4U runs the task as this user whether or not they are logged on, without storing a
+# password. It has no network credentials, so libraries must be on local drives.
+$principal = New-ScheduledTaskPrincipal -UserId "$env:USERDOMAIN\$env:USERNAME" -LogonType S4U -RunLevel Limited
+
+# Stop the running server first so the new task definition does not start a second copy.
+if (Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue) {
+  Stop-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
+  Start-Sleep -Seconds 3
+}
 
 Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings -Principal $principal -Force | Out-Null
-Write-Host "Registered scheduled task '$taskName' (runs at logon as $env:USERNAME)" -ForegroundColor Green
+Write-Host "Registered scheduled task '$taskName' (runs at boot as $env:USERNAME, no logon needed)" -ForegroundColor Green
 Write-Host "  $javaw $args"
 
 if (-not $NoStart) {
