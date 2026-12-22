@@ -12,6 +12,8 @@ on:
 jobs:
   chromatic:
     name: Run Chromatic
+    # Chromatic needs the upstream project's token, which forks do not have.
+    if: github.repository == 'gotson/komga'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
