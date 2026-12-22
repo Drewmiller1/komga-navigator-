@@ -24,7 +24,7 @@
     >
       <template #media>
         <v-img
-          src="@/assets/logo.svg"
+          src="@/assets/logo.webp"
           height="250px"
           class="mb-4"
         />

@@ -39,7 +39,7 @@
     <v-app-bar-title v-if="display.smAndUp.value">
       <RouterLink to="/">
         <v-avatar start>
-          <v-img src="@/assets/logo.svg" />
+          <v-img src="@/assets/logo.webp" />
         </v-avatar>
       </RouterLink>
       Komga

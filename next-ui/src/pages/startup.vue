@@ -3,7 +3,7 @@
     <v-row class="justify-center">
       <v-col>
         <v-img
-          src="@/assets/logo.svg"
+          src="@/assets/logo.webp"
           width="500"
           height="500"
         />
