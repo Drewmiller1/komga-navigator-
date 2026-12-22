@@ -110,7 +110,10 @@ export default defineConfig(({ mode }) => ({
       },
     },
     UnoCSS(),
-    DevTools(),
+    DevTools({
+      // @ts-expect-error don't care about mcp
+      mcp: false,
+    }),
     PiniaColadaDevtools(),
   ],
   define: { 'process.env': {} },

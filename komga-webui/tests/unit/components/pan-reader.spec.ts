@@ -60,7 +60,13 @@ describe('PanReader intro', () => {
     wrapper.vm.finishIntro()
     wrapper.vm.stopIndex = 2
 
+    // the page first glides out to the whole page (2.5s) and holds (0.5s) before changing
     wrapper.vm.next()
+    await wrapper.vm.$nextTick()
+    expect(wrapper.emitted('update:page')).toBeUndefined()
+    expect(image(wrapper).style.transform).toContain('scale(0.5)')
+
+    jest.advanceTimersByTime(3000)
     expect(wrapper.emitted('update:page')![0]).toEqual([2])
     await wrapper.setProps({page: 2})
 
@@ -68,15 +74,22 @@ describe('PanReader intro', () => {
     expect(image(wrapper).style.transform).toContain('scale(0.5)')
   })
 
-  test('given going back to the previous page then it should land on its last area without intro', async () => {
+  test('given going back to the previous page then it should replay the intro and glide to its last area', async () => {
     const wrapper = mountReader(2)
     wrapper.vm.finishIntro()
 
     wrapper.vm.prev()
+    expect(wrapper.emitted('update:page')).toBeUndefined()
+
+    jest.advanceTimersByTime(3000)
     expect(wrapper.emitted('update:page')![0]).toEqual([1])
     await wrapper.setProps({page: 1})
 
-    expect(wrapper.vm.introActive).toBe(false)
+    expect(wrapper.vm.introActive).toBe(true)
+    expect(image(wrapper).style.transform).toContain('scale(0.5)')
+
+    wrapper.vm.finishIntro()
+    await wrapper.vm.$nextTick()
     expect(image(wrapper).style.transform).toEqual('translate3d(0px, -768px, 0) scale(1)')
   })
 })
